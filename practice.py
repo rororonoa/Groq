@@ -1,29 +1,22 @@
-# import getpass
 import os
-
 from langchain.chat_models import init_chat_model
-
 from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
 
 load_dotenv()
 
-
-# if not os.environ.get("GROQ_API_KEY"):
-#   os.environ["GROQ_API_KEY"] = getpass.getpass("Enter API key for Groq: ")/
-
-
 api_key=os.getenv("GROQ_API_KEY")
-
 
 model = init_chat_model("llama3-8b-8192", model_provider="groq")
 
-from langchain_core.messages import HumanMessage, SystemMessage
+system_template = "Translate the following from English into {language}"
 
-messages = [
-    SystemMessage("you give Ai related advice"),
-    HumanMessage("give information about latest trends in Ai in one line"),
-]
+prompt_template = ChatPromptTemplate.from_messages(
+    [("system", system_template), ("user", "{text}")]
+)
 
-response = model.invoke(messages)
+prompt = prompt_template.invoke({"language": "Italian", "text": "Egg"})
+prompt.to_messages()
 
+response = model.invoke(prompt)
 print(response.content)
